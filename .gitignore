@@ -1,0 +1,11 @@
+node_modules/
+.env
+.wwebjs_auth/
+.wwebjs_cache/
+outputs/
+roast_bot_lora/
+roast_bot_merged/
+model_lora*/
+*.safetensors
+*.zip
+.claude/
