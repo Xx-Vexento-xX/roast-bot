@@ -2,22 +2,54 @@
   "name": "whatsapp-roast-bot",
   "version": "1.0.0",
   "description": "AI roast bot for WhatsApp using Qwen 1B fine-tuned model",
-  "main": "whatsapp_bot.js",
+  "main": "main.js",
   "scripts": {
     "start": "node whatsapp_bot.js",
     "dev": "nodemon whatsapp_bot.js",
-    "server": "node firebase_server.js"
+    "server": "node firebase_server.js",
+    "dashboard": "node dashboard.js",
+    "electron": "electron .",
+    "build:win": "electron-builder --win nsis"
   },
   "dependencies": {
-    "whatsapp-web.js": "^1.25.4",
-    "qrcode-terminal": "^0.12.0",
     "axios": "^1.6.0",
+    "cors": "^2.8.5",
     "dotenv": "^16.3.1",
     "express": "^4.18.2",
-    "cors": "^2.8.5",
-    "firebase-admin": "^12.0.0"
+    "firebase-admin": "^12.0.0",
+    "qrcode": "^1.5.3",
+    "qrcode-terminal": "^0.12.0",
+    "whatsapp-web.js": "^1.25.4"
   },
   "devDependencies": {
+    "electron": "^33.4.11",
+    "electron-builder": "^25.1.8",
     "nodemon": "^3.0.1"
+  },
+  "build": {
+    "appId": "com.sarvin.roastbot",
+    "productName": "Roast Bot",
+    "asar": false,
+    "files": [
+      "main.js",
+      "dashboard.js",
+      "whatsapp_bot.js",
+      "paths.js",
+      "package.json",
+      "node_modules/**/*",
+      "!node_modules/electron/**",
+      "!node_modules/electron-builder/**"
+    ],
+    "win": {
+      "target": "nsis"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "artifactName": "RoastBot-Setup.exe",
+      "shortcutName": "Roast Bot",
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    }
   }
 }

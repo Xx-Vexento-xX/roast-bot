@@ -8,4 +8,7 @@ roast_bot_merged/
 model_lora*/
 *.safetensors
 *.zip
+*.gguf
+models/
+dist/
 .claude/
