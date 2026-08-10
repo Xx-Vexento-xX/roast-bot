@@ -6,7 +6,24 @@ AI-powered WhatsApp bot that responds to messages in Sarvin's texting style. Use
 
 **HuggingFace:** [Xx-Vexento-xX/roast-bot-qwen-1b](https://huggingface.co/Xx-Vexento-xX/roast-bot-qwen-1b)
 
-Fine-tuned with LoRA (r=64) on 90 conversation examples (3x augmented) for 30 epochs using [Unsloth](https://github.com/unslothai/unsloth) on Google Colab.
+Fine-tuned with LoRA (r=32) on 90 conversation examples (10 held out for eval, no duplication) for
+5 epochs using [Unsloth](https://github.com/unslothai/unsloth) on Google Colab. An earlier version
+used r=64 with the same 90 examples literally copy-pasted 3x and trained for 30 epochs — that was
+pure repetition, not augmentation, and caused the model to memorize training examples verbatim
+instead of generalizing the style. See `training/roast_bot_colab.ipynb`'s eval-loss table if
+retraining: eval loss rising after epoch 1-2 while train loss keeps dropping means it's overfitting
+again, and the epoch/rank/dropout should be dialed back further.
+
+### Running the training notebook
+
+The notebook is split into **two cells** — run Cell 1, then run Cell 2 even though Cell 1 ends in a
+crash. That crash (`RuntimeError: on_train_begin must be called before on_evaluate`) is a known
+incompatibility between a Colab notebook progress-bar callback and calling `trainer.evaluate()`
+again after training has already finished — training itself completes successfully before that
+line runs, and the trained model stays alive in the crashed kernel. Cell 2 picks up from there:
+it reports the real per-epoch eval losses (a different, working code path), runs the 10 test
+prompts, and publishes the model to HuggingFace. This is documented in a markdown cell directly
+above Cell 1 in the notebook too.
 
 ## Project Structure
 
