@@ -4,15 +4,26 @@ AI-powered WhatsApp bot that responds to messages in Sarvin's texting style. Use
 
 ## Model
 
-**HuggingFace:** [Xx-Vexento-xX/roast-bot-qwen-1b](https://huggingface.co/Xx-Vexento-xX/roast-bot-qwen-1b)
+Two checkpoints from the same training run are published, and each one's model card explains when
+to use it — **[`roast-bot-qwen-1b-epoch2`](https://huggingface.co/Xx-Vexento-xX/roast-bot-qwen-1b-epoch2)
+is the recommended default** (also what `.env.example` points at):
 
-Fine-tuned with LoRA (r=32) on 90 conversation examples (10 held out for eval, no duplication) for
-5 epochs using [Unsloth](https://github.com/unslothai/unsloth) on Google Colab. An earlier version
-used r=64 with the same 90 examples literally copy-pasted 3x and trained for 30 epochs — that was
-pure repetition, not augmentation, and caused the model to memorize training examples verbatim
-instead of generalizing the style. See `training/roast_bot_colab.ipynb`'s eval-loss table if
-retraining: eval loss rising after epoch 1-2 while train loss keeps dropping means it's overfitting
-again, and the epoch/rank/dropout should be dialed back further.
+- **[`roast-bot-qwen-1b`](https://huggingface.co/Xx-Vexento-xX/roast-bot-qwen-1b)** — the fully
+  trained (epoch 5) checkpoint. Polished on inputs close to the 90 training examples, but often
+  reproduces them **verbatim** rather than generating a response — it overfit past the point of
+  best generalization (eval loss kept rising after epoch 1-2 while train loss kept falling).
+- **[`roast-bot-qwen-1b-epoch2`](https://huggingface.co/Xx-Vexento-xX/roast-bot-qwen-1b-epoch2)** —
+  an earlier checkpoint from the same run, saved before that overfitting set in. Actually generates
+  original responses instead of reciting training data, at the cost of occasionally sounding a
+  little less polished.
+
+Both: fine-tuned Qwen2.5-1.5B-Instruct, LoRA r=32, 90 conversation examples (10 held out for eval,
+no duplication), trained via [Unsloth](https://github.com/unslothai/unsloth) on Google Colab. An
+earlier version used r=64 with the same 90 examples literally copy-pasted 3x and trained for 30
+epochs — that was pure repetition, not augmentation, and caused far worse memorization than either
+checkpoint above. See `training/roast_bot_colab.ipynb`'s eval-loss table if retraining: eval loss
+rising while train loss keeps dropping means it's overfitting, and the epoch/rank/dropout should be
+dialed back further (or just use whichever checkpoint had the lowest eval loss, like epoch2 here).
 
 ### Running the training notebook
 
@@ -83,13 +94,18 @@ process, shows a live log, renders the login QR as an actual image (no more squi
 and lets you switch between Ollama/Groq/Gemini before starting. This replaces running `npm start`
 directly for day-to-day use — the dashboard spawns and manages the bot process for you.
 
+The settings panel (gear icon) also lets you change **which locally-hosted Ollama model** the bot
+uses (e.g. switch between `roast-bot` and `roast-bot-epoch2`, or any other model already in
+`ollama list`) and the Ollama server URL, without hand-editing `.env`. It only points at a model by
+name — it doesn't pull/import one for you, so the model has to already exist locally.
+
 ## Configuration
 
 All configuration is done via environment variables in `.env`:
 
 - `INFERENCE_PROVIDER` — `ollama` (default, local fine-tuned model), `groq`, or `gemini` (cloud, general model)
 - `OLLAMA_URL` — Local Ollama server URL (default: `http://localhost:11434`)
-- `OLLAMA_MODEL` — Ollama model name (default: `roast-bot`)
+- `OLLAMA_MODEL` — Ollama model name (default: `roast-bot-epoch2` — see the Model section above for why)
 - `GROQ_API_KEY` / `GROQ_MODEL` — Required if using the Groq provider
 - `GEMINI_API_KEY` / `GEMINI_MODEL` — Required if using the Gemini provider
 - `TARGET_USERS` — Only respond to specific WhatsApp numbers, format `<number>@c.us` (optional)

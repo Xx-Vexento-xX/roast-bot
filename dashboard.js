@@ -210,6 +210,8 @@ app.post('/api/decision-provider', (req, res) => {
 
 app.get('/api/settings', (req, res) => {
   res.json({
+    ollamaUrl: process.env.OLLAMA_URL || 'http://localhost:11434',
+    ollamaModel: process.env.OLLAMA_MODEL || 'roast-bot',
     groqModel: process.env.GROQ_MODEL || 'llama-3.3-70b-versatile',
     geminiModel: process.env.GEMINI_MODEL || 'gemini-2.0-flash',
     hasGroqKey: Boolean(process.env.GROQ_API_KEY),
@@ -218,8 +220,10 @@ app.get('/api/settings', (req, res) => {
 });
 
 app.post('/api/settings', (req, res) => {
-  const { groqApiKey, groqModel, geminiApiKey, geminiModel } = req.body;
+  const { ollamaUrl, ollamaModel, groqApiKey, groqModel, geminiApiKey, geminiModel } = req.body;
   const updates = {
+    OLLAMA_URL: ollamaUrl,
+    OLLAMA_MODEL: ollamaModel,
     GROQ_API_KEY: groqApiKey,
     GROQ_MODEL: groqModel,
     GEMINI_API_KEY: geminiApiKey,
@@ -386,7 +390,16 @@ app.get('/', (req, res) => {
 
       <div class="modal-overlay" id="settingsOverlay">
         <div class="modal">
-          <h2>API Keys</h2>
+          <h2>Settings</h2>
+          <div class="field">
+            <label class="field-label">Ollama model (locally hosted)</label>
+            <input type="text" id="ollamaModel" placeholder="roast-bot">
+          </div>
+          <div class="field">
+            <label class="field-label">Ollama server URL</label>
+            <input type="text" id="ollamaUrl" placeholder="http://localhost:11434">
+          </div>
+          <div class="hint" style="margin-bottom: 14px;">Must match a model name already in <code>ollama list</code> on this machine — the dashboard doesn't pull/import models, it just points at one.</div>
           <div class="field">
             <label class="field-label" id="groqLabel">Groq API key</label>
             <input type="password" id="groqApiKey" placeholder="Enter to set or replace">
@@ -488,6 +501,8 @@ app.get('/', (req, res) => {
         async function openSettings() {
           const res = await fetch('/api/settings');
           const s = await res.json();
+          document.getElementById('ollamaModel').value = s.ollamaModel;
+          document.getElementById('ollamaUrl').value = s.ollamaUrl;
           document.getElementById('groqLabel').textContent = 'Groq API key' + (s.hasGroqKey ? ' (set)' : ' (not set)');
           document.getElementById('geminiLabel').textContent = 'Gemini API key' + (s.hasGeminiKey ? ' (set)' : ' (not set)');
           document.getElementById('groqModel').value = s.groqModel;
@@ -503,6 +518,8 @@ app.get('/', (req, res) => {
 
         async function saveSettings() {
           const body = {
+            ollamaModel: document.getElementById('ollamaModel').value,
+            ollamaUrl: document.getElementById('ollamaUrl').value,
             groqApiKey: document.getElementById('groqApiKey').value,
             groqModel: document.getElementById('groqModel').value,
             geminiApiKey: document.getElementById('geminiApiKey').value,
