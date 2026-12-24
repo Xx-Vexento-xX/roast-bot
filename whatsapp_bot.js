@@ -112,7 +112,7 @@ client.on('disconnected', (reason) => {
 const NO_REPLY = 'NO_REPLY';
 
 const DISCLOSURE =
-  '\n\nAutomated Message https://huggingface.co/Xx-Vexento-xX/roast-bot-qwen-1b  |  https://github.com/DaEpickid540/roast-bot';
+  '\n\nAutomated Message https://huggingface.co/Xx-Vexento-xX/roast-bot-qwen-1b  |  https://github.com/Xx-Vexento-xX/roast-bot';
 
 // Cheap pre-filter so non-whitelisted senders' ordinary messages never reach
 // the model at all — the fine-tuned model is biased toward always replying
